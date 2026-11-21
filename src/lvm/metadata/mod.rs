@@ -53,14 +53,9 @@ impl Metadata {
     fn volume_group(&self) -> Result<(&String, &HashMap<String, MetadataNode>), MetadataError> {
         self.root
             .iter()
+            .filter_map(|(key, value)| value.as_object().map(|metadata| (key, metadata)))
             .exactly_one()
             .map_err(|_| MetadataError::InvalidVolumeGroup)
-            .and_then(|(volume_group_name, value)| {
-                value
-                    .as_object()
-                    .map(|metadata| (volume_group_name, metadata))
-                    .ok_or(MetadataError::InvalidVolumeGroup)
-            })
     }
 
     fn volume_group_metadata(&self) -> Result<&HashMap<String, MetadataNode>, MetadataError> {
