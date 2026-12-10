@@ -1,4 +1,4 @@
-use crate::lvm::metadata::parse::object::*;
+use crate::lvm::metadata::parse::section::*;
 use crate::lvm::metadata::Metadata;
 use winnow::ascii::multispace0;
 use winnow::combinator::preceded;
@@ -10,7 +10,7 @@ mod array;
 mod identifier;
 mod integer;
 mod lexeme;
-mod object;
+mod section;
 mod string;
 mod value;
 
@@ -21,7 +21,7 @@ where
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {
-    preceded(multispace0, object_body)
+    preceded(multispace0, section_body)
         .parse_next(input)
         .map(|root| Metadata { root })
 }

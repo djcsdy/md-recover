@@ -2,7 +2,7 @@ use thiserror::Error;
 
 #[derive(Eq, PartialEq, Clone, Hash, Debug, Error)]
 pub enum MetadataError {
-    #[error("expected exactly one volume group object")]
+    #[error("expected exactly one volume group section")]
     InvalidVolumeGroup,
     #[error("invalid volume group UUID")]
     InvalidUuid,

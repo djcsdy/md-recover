@@ -3,14 +3,14 @@ use std::collections::HashMap;
 
 #[derive(Eq, PartialEq, Clone, Debug)]
 pub struct MetadataNode {
-    pub object: Option<HashMap<String, MetadataNode>>,
+    pub section: Option<HashMap<String, MetadataNode>>,
     pub array: Option<Vec<MetadataValue>>,
 }
 
 impl MetadataNode {
     pub fn empty() -> Self {
         Self {
-            object: None,
+            section: None,
             array: None,
         }
     }
@@ -27,15 +27,15 @@ impl MetadataNode {
         Some(self.array.as_ref()?.as_slice())
     }
 
-    pub fn as_object(&self) -> Option<&HashMap<String, MetadataNode>> {
-        self.object.as_ref()
+    pub fn as_section(&self) -> Option<&HashMap<String, MetadataNode>> {
+        self.section.as_ref()
     }
 }
 
 impl From<&str> for MetadataNode {
     fn from(value: &str) -> Self {
         Self {
-            object: None,
+            section: None,
             array: Some(vec![value.into()]),
         }
     }
@@ -44,7 +44,7 @@ impl From<&str> for MetadataNode {
 impl From<u64> for MetadataNode {
     fn from(value: u64) -> Self {
         Self {
-            object: None,
+            section: None,
             array: Some(vec![value.into()]),
         }
     }
@@ -53,7 +53,7 @@ impl From<u64> for MetadataNode {
 impl From<Vec<MetadataValue>> for MetadataNode {
     fn from(value: Vec<MetadataValue>) -> Self {
         Self {
-            object: None,
+            section: None,
             array: Some(value.into()),
         }
     }
@@ -62,7 +62,7 @@ impl From<Vec<MetadataValue>> for MetadataNode {
 impl From<HashMap<String, MetadataNode>> for MetadataNode {
     fn from(value: HashMap<String, MetadataNode>) -> Self {
         Self {
-            object: Some(value),
+            section: Some(value),
             array: None,
         }
     }
@@ -71,7 +71,7 @@ impl From<HashMap<String, MetadataNode>> for MetadataNode {
 impl<const N: usize> From<[(String, MetadataNode); N]> for MetadataNode {
     fn from(value: [(String, MetadataNode); N]) -> Self {
         Self {
-            object: Some(value.into()),
+            section: Some(value.into()),
             array: None,
         }
     }
