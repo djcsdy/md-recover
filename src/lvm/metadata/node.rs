@@ -54,7 +54,7 @@ impl From<Vec<MetadataValue>> for MetadataNode {
     fn from(value: Vec<MetadataValue>) -> Self {
         Self {
             section: None,
-            array: Some(value.into()),
+            array: Some(value),
         }
     }
 }
