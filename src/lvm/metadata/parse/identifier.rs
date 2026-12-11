@@ -11,7 +11,7 @@ where
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {
-    one_of(('a'..='z', 'A'..='z', '0'..='9', '_', '+', '.')).parse_next(input)
+    one_of(('a'..='z', 'A'..='Z', '0'..='9', '_', '+', '.')).parse_next(input)
 }
 
 fn identifier_char<Input, Error>(input: &mut Input) -> Result<<Input as Stream>::Token, Error>
