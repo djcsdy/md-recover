@@ -14,6 +14,7 @@ mod lexeme;
 mod section;
 mod string;
 mod value;
+mod whitespace;
 
 pub fn metadata<Input, Error>(input: &mut Input) -> Result<Metadata, Error>
 where
