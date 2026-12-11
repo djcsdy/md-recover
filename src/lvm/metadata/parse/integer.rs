@@ -1,12 +1,12 @@
 use crate::lvm::metadata::parse::lexeme::*;
 use winnow::ascii::digit1;
 use winnow::error::ParserError;
-use winnow::stream::{AsChar, ParseSlice, Stream, StreamIsPartial};
+use winnow::stream::{AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
 use winnow::Parser;
 
 pub fn integer<Input, Error>(input: &mut Input) -> Result<u64, Error>
 where
-    Input: StreamIsPartial + Stream,
+    Input: StreamIsPartial + Stream + Compare<char>,
     <Input as Stream>::Slice: ParseSlice<u64>,
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,

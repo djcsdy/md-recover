@@ -1,19 +1,19 @@
-use winnow::ascii::multispace0;
+use crate::lvm::metadata::parse::whitespace::whitespace;
 use winnow::combinator::terminated;
 use winnow::error::ParserError;
-use winnow::stream::{AsChar, Stream, StreamIsPartial};
+use winnow::stream::{AsChar, Compare, Stream, StreamIsPartial};
 use winnow::Parser;
 
 pub fn lexeme<Input, Output, Error, ParseNext>(
     parser: ParseNext,
 ) -> impl Parser<Input, Output, Error>
 where
-    Input: StreamIsPartial + Stream,
+    Input: StreamIsPartial + Stream + Compare<char>,
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
     ParseNext: Parser<Input, Output, Error>,
 {
-    terminated(parser, multispace0)
+    terminated(parser, whitespace)
 }
 
 #[cfg(test)]
