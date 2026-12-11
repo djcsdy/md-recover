@@ -1,6 +1,6 @@
 use crate::lvm::metadata::parse::section::*;
+use crate::lvm::metadata::parse::whitespace::whitespace;
 use crate::lvm::metadata::Metadata;
-use winnow::ascii::multispace0;
 use winnow::combinator::preceded;
 use winnow::error::ParserError;
 use winnow::stream::{AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
@@ -23,7 +23,7 @@ where
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {
-    preceded(multispace0, section_body)
+    preceded(whitespace, section_body)
         .parse_next(input)
         .map(|root| Metadata { root })
 }
@@ -40,17 +40,19 @@ mod test {
         assert_eq!(
             super::metadata::<_, ContextError>
                 .parse(concat!(
+                    "# comment\n",
                     "vg_name {\n",
-                    "    seqno = 12\n",
+                    "    seqno = 12 # comment\n",
                     "    extent_size = 8192\n",
                     "    \n",
-                    "    physical_volumes {\n",
+                    "    physical_volumes#comment\n",
+                    "    {\n",
                     "        pv0 {\n",
                     "            device = \"/dev/sda2\"",
                     "            status = [\"ALLOCATABLE\"]\n",
                     "            pe_start = 2048\n",
                     "            pe_count = 123456\n",
-                    "        }\n",
+                    "        }#comment\n",
                     "    }\n",
                     "}\n",
                 ))

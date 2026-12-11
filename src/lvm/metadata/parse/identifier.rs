@@ -1,7 +1,7 @@
 use crate::lvm::metadata::parse::lexeme::*;
 use winnow::combinator::{alt, repeat};
 use winnow::error::ParserError;
-use winnow::stream::{AsChar, ParseSlice, Stream, StreamIsPartial};
+use winnow::stream::{AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
 use winnow::token::one_of;
 use winnow::Parser;
 
@@ -25,7 +25,7 @@ where
 
 pub fn identifier<Input, Error, Output>(input: &mut Input) -> Result<Output, Error>
 where
-    Input: StreamIsPartial + Stream,
+    Input: StreamIsPartial + Stream + Compare<char>,
     <Input as Stream>::Slice: ParseSlice<Output>,
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
