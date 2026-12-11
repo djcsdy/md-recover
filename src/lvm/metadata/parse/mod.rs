@@ -7,6 +7,7 @@ use winnow::stream::{AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
 use winnow::Parser;
 
 mod array;
+mod comment;
 mod identifier;
 mod integer;
 mod lexeme;
