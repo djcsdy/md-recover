@@ -6,16 +6,16 @@ use winnow::stream::{Accumulate, AsChar, Compare, Stream, StreamIsPartial};
 use winnow::token::{any, none_of};
 use winnow::Parser;
 
-struct QuotedString<Output> {
+struct DoubleQuotedString<Output> {
     output: Output,
 }
 
-enum QuotedStringCharacter {
+enum DoubleQuotedStringCharacter {
     Character(char),
     Escaped(char),
 }
 
-impl<Output> Accumulate<QuotedStringCharacter> for QuotedString<Output>
+impl<Output> Accumulate<DoubleQuotedStringCharacter> for DoubleQuotedString<Output>
 where
     Output: Accumulate<char>,
 {
@@ -25,13 +25,13 @@ where
         }
     }
 
-    fn accumulate(&mut self, acc: QuotedStringCharacter) {
+    fn accumulate(&mut self, acc: DoubleQuotedStringCharacter) {
         match acc {
-            QuotedStringCharacter::Character(c)
-            | QuotedStringCharacter::Escaped(c @ ('\\' | '"')) => {
+            DoubleQuotedStringCharacter::Character(c)
+            | DoubleQuotedStringCharacter::Escaped(c @ ('\\' | '"')) => {
                 self.output.accumulate(c);
             }
-            QuotedStringCharacter::Escaped(c) => {
+            DoubleQuotedStringCharacter::Escaped(c) => {
                 self.output.accumulate('\\');
                 self.output.accumulate(c);
             }
@@ -39,7 +39,7 @@ where
     }
 }
 
-pub fn quoted_string<Input, Error, Output>(input: &mut Input) -> Result<Output, Error>
+pub fn double_quoted_string<Input, Error, Output>(input: &mut Input) -> Result<Output, Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
     <Input as Stream>::Token: AsChar + Clone,
@@ -52,13 +52,14 @@ where
             escaped(
                 none_of(('\\', '"'))
                     .map(AsChar::as_char)
-                    .map(QuotedStringCharacter::Character),
+                    .map(DoubleQuotedStringCharacter::Character),
                 '\\',
-                any.map(AsChar::as_char).map(QuotedStringCharacter::Escaped),
+                any.map(AsChar::as_char)
+                    .map(DoubleQuotedStringCharacter::Escaped),
             ),
             '"',
         )
-        .map(|quoted_string: QuotedString<Output>| quoted_string.output),
+        .map(|quoted_string: DoubleQuotedString<Output>| quoted_string.output),
     )
     .parse_next(input)
 }
@@ -69,33 +70,33 @@ mod test {
     use winnow::Parser;
 
     #[test]
-    fn quoted_string() -> anyhow::Result<()> {
+    fn double_quoted_string() -> anyhow::Result<()> {
         assert_eq!(
-            super::quoted_string::<_, ContextError, String>
+            super::double_quoted_string::<_, ContextError, String>
                 .parse("\"\"\n")
                 .map_err(anyhow::Error::msg)?,
             ""
         );
 
         assert_eq!(
-            super::quoted_string::<_, ContextError, String>
+            super::double_quoted_string::<_, ContextError, String>
                 .parse("\"hello\"  ")
                 .map_err(anyhow::Error::msg)?,
             "hello"
         );
 
         assert_eq!(
-            super::quoted_string::<_, ContextError, String>
+            super::double_quoted_string::<_, ContextError, String>
                 .parse(r#""\\ \" \a \ \n ""#)
                 .map_err(anyhow::Error::msg)?,
             r#"\ " \a \ \n "#
         );
 
-        assert!(super::quoted_string::<_, ContextError, String>
+        assert!(super::double_quoted_string::<_, ContextError, String>
             .parse("a\"hello\"")
             .is_err());
 
-        assert!(super::quoted_string::<_, ContextError, String>
+        assert!(super::double_quoted_string::<_, ContextError, String>
             .parse("\"hello\"a")
             .is_err());
 
