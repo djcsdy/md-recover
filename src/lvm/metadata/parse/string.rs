@@ -1,4 +1,4 @@
-use crate::lvm::metadata::parse::lexeme;
+use crate::lvm::metadata::parse::lexeme::*;
 use winnow::ascii::escaped;
 use winnow::combinator::delimited;
 use winnow::error::ParserError;
@@ -13,7 +13,7 @@ where
     Output: Accumulate<char>,
     Error: ParserError<Input>,
 {
-    lexeme::lexeme(delimited(
+    lexeme(delimited(
         '"',
         escaped(
             none_of(('\\', '"')).map(AsChar::as_char),
