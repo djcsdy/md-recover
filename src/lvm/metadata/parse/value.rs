@@ -1,4 +1,5 @@
-use crate::lvm::metadata::parse::{integer, string};
+use crate::lvm::metadata::parse::integer::*;
+use crate::lvm::metadata::parse::string::*;
 use crate::lvm::metadata::MetadataValue;
 use winnow::combinator::alt;
 use winnow::error::ParserError;
@@ -13,8 +14,8 @@ where
     Error: ParserError<Input>,
 {
     alt((
-        integer::integer.map(MetadataValue::Integer),
-        string::double_quoted_string.map(MetadataValue::String),
+        integer.map(MetadataValue::Integer),
+        double_quoted_string.map(MetadataValue::String),
     ))
     .parse_next(input)
 }
