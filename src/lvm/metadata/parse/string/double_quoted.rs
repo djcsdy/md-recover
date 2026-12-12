@@ -3,7 +3,7 @@ use winnow::ascii::escaped;
 use winnow::combinator::delimited;
 use winnow::error::ParserError;
 use winnow::stream::{Accumulate, AsChar, Compare, Stream, StreamIsPartial};
-use winnow::token::{any, none_of};
+use winnow::token::none_of;
 use winnow::Parser;
 
 struct DoubleQuotedString<Output> {
@@ -50,11 +50,12 @@ where
         delimited(
             '"',
             escaped(
-                none_of(('\\', '"'))
+                none_of(('\\', '"', '\0'))
                     .map(AsChar::as_char)
                     .map(DoubleQuotedStringCharacter::Character),
                 '\\',
-                any.map(AsChar::as_char)
+                none_of('\0')
+                    .map(AsChar::as_char)
                     .map(DoubleQuotedStringCharacter::Escaped),
             ),
             '"',
@@ -98,6 +99,10 @@ mod test {
 
         assert!(super::double_quoted_string::<_, ContextError, String>
             .parse("\"hello\"a")
+            .is_err());
+
+        assert!(super::double_quoted_string::<_, ContextError, String>
+            .parse("\"hello\0\"")
             .is_err());
 
         Ok(())
