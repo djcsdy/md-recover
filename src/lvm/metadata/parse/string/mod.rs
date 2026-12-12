@@ -1,8 +1,8 @@
 mod double_quoted;
 mod single_quoted;
 
-pub use double_quoted::*;
-pub use single_quoted::*;
+use double_quoted::*;
+use single_quoted::*;
 
 use winnow::combinator::alt;
 use winnow::error::ParserError;

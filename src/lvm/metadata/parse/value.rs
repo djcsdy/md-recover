@@ -15,7 +15,7 @@ where
 {
     alt((
         integer.map(MetadataValue::Integer),
-        double_quoted_string.map(MetadataValue::String),
+        string.map(MetadataValue::String),
     ))
     .parse_next(input)
 }
