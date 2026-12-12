@@ -6,6 +6,39 @@ use winnow::stream::{Accumulate, AsChar, Compare, Stream, StreamIsPartial};
 use winnow::token::{any, none_of};
 use winnow::Parser;
 
+struct QuotedString<Output> {
+    output: Output,
+}
+
+enum QuotedStringCharacter {
+    Character(char),
+    Escaped(char),
+}
+
+impl<Output> Accumulate<QuotedStringCharacter> for QuotedString<Output>
+where
+    Output: Accumulate<char>,
+{
+    fn initial(capacity: Option<usize>) -> Self {
+        Self {
+            output: Output::initial(capacity),
+        }
+    }
+
+    fn accumulate(&mut self, acc: QuotedStringCharacter) {
+        match acc {
+            QuotedStringCharacter::Character(c)
+            | QuotedStringCharacter::Escaped(c @ ('\\' | '"')) => {
+                self.output.accumulate(c);
+            }
+            QuotedStringCharacter::Escaped(c) => {
+                self.output.accumulate('\\');
+                self.output.accumulate(c);
+            }
+        }
+    }
+}
+
 pub fn quoted_string<Input, Error, Output>(input: &mut Input) -> Result<Output, Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
@@ -13,15 +46,20 @@ where
     Output: Accumulate<char>,
     Error: ParserError<Input>,
 {
-    lexeme(delimited(
-        '"',
-        escaped(
-            none_of(('\\', '"')).map(AsChar::as_char),
-            '\\',
-            any.map(AsChar::as_char),
-        ),
-        '"',
-    ))
+    lexeme(
+        delimited(
+            '"',
+            escaped(
+                none_of(('\\', '"'))
+                    .map(AsChar::as_char)
+                    .map(QuotedStringCharacter::Character),
+                '\\',
+                any.map(AsChar::as_char).map(QuotedStringCharacter::Escaped),
+            ),
+            '"',
+        )
+        .map(|quoted_string: QuotedString<Output>| quoted_string.output),
+    )
     .parse_next(input)
 }
 
@@ -44,6 +82,13 @@ mod test {
                 .parse("\"hello\"  ")
                 .map_err(anyhow::Error::msg)?,
             "hello"
+        );
+
+        assert_eq!(
+            super::quoted_string::<_, ContextError, String>
+                .parse(r#""\\ \" \a \ \n ""#)
+                .map_err(anyhow::Error::msg)?,
+            r#"\ " \a \ \n "#
         );
 
         assert!(super::quoted_string::<_, ContextError, String>
