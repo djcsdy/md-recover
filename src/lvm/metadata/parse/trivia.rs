@@ -1,4 +1,5 @@
 use crate::lvm::metadata::parse::comment::comment;
+use crate::lvm::metadata::parse::whitespace::whitespace;
 use winnow::combinator::{alt, repeat};
 use winnow::error::ParserError;
 use winnow::stream::{AsChar, Compare, Stream, StreamIsPartial};
@@ -10,18 +11,7 @@ where
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {
-    repeat(
-        0..,
-        alt((
-            ' '.void(),
-            '\x0C'.void(),
-            '\n'.void(),
-            '\r'.void(),
-            '\t'.void(),
-            comment.void(),
-        )),
-    )
-    .parse_next(input)
+    repeat(0.., alt((whitespace, comment.void()))).parse_next(input)
 }
 
 #[cfg(test)]

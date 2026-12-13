@@ -15,6 +15,7 @@ mod section;
 mod string;
 mod trivia;
 mod value;
+mod whitespace;
 
 pub fn metadata<Input, Error>(input: &mut Input) -> Result<Metadata, Error>
 where

@@ -1,4 +1,5 @@
 use crate::lvm::metadata::parse::lexeme::lexeme;
+use crate::lvm::metadata::parse::whitespace::WHITESPACE;
 use winnow::combinator::repeat;
 use winnow::error::ParserError;
 use winnow::stream::{Accumulate, AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
@@ -15,7 +16,7 @@ where
 {
     none_of((
         '\0',
-        (' ', '\x0C', '\n', '\r'),
+        WHITESPACE,
         ('{', '}', '[', ']', ',', '=', '"', '\'', '.'),
         '0'..='9',
         ('+', '-'),
@@ -29,7 +30,7 @@ where
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {
-    none_of(('\0', (' ', '\x0C', '\n', '\r'), ('#', '=', '{', '}'))).parse_next(input)
+    none_of(('\0', WHITESPACE, ('#', '=', '{', '}'))).parse_next(input)
 }
 
 pub fn bare_string<Input, Error, Output>(input: &mut Input) -> Result<Output, Error>
