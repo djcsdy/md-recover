@@ -2,6 +2,7 @@ mod bare;
 mod double_quoted;
 mod single_quoted;
 
+use bare::*;
 use double_quoted::*;
 use single_quoted::*;
 
@@ -18,7 +19,7 @@ where
     Output: Accumulate<char>,
     Error: ParserError<Input>,
 {
-    alt((double_quoted_string, single_quoted_string)).parse_next(input)
+    alt((double_quoted_string, single_quoted_string, bare_string)).parse_next(input)
 }
 
 #[cfg(test)]
@@ -38,6 +39,13 @@ mod test {
         assert_eq!(
             super::string::<_, ContextError, String>
                 .parse("'hello'")
+                .map_err(anyhow::Error::msg)?,
+            "hello"
+        );
+
+        assert_eq!(
+            super::string::<_, ContextError, String>
+                .parse("hello")
                 .map_err(anyhow::Error::msg)?,
             "hello"
         );
