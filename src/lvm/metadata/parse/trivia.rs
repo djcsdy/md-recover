@@ -4,7 +4,7 @@ use winnow::error::ParserError;
 use winnow::stream::{AsChar, Compare, Stream, StreamIsPartial};
 use winnow::Parser;
 
-pub fn whitespace<Input, Error>(input: &mut Input) -> Result<(), Error>
+pub fn trivia<Input, Error>(input: &mut Input) -> Result<(), Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
     <Input as Stream>::Token: AsChar + Clone,
@@ -30,21 +30,21 @@ mod test {
     use winnow::Parser;
 
     #[test]
-    fn whitespace() -> anyhow::Result<()> {
-        super::whitespace::<_, ContextError>
+    fn trivia() -> anyhow::Result<()> {
+        super::trivia::<_, ContextError>
             .parse("   \t\n")
             .map_err(anyhow::Error::msg)?;
 
-        super::whitespace::<_, ContextError>
+        super::trivia::<_, ContextError>
             .parse("# comment\n# another comment\n")
             .map_err(anyhow::Error::msg)?;
 
-        super::whitespace::<_, ContextError>
+        super::trivia::<_, ContextError>
             .parse("  # comment\n   \t\n# another\n")
             .map_err(anyhow::Error::msg)?;
 
         let mut input = "text";
-        super::whitespace::<_, ContextError>
+        super::trivia::<_, ContextError>
             .parse_next(&mut input)
             .map_err(anyhow::Error::msg)?;
         assert_eq!(input, "text");

@@ -1,5 +1,5 @@
 use crate::lvm::metadata::parse::section::*;
-use crate::lvm::metadata::parse::whitespace::whitespace;
+use crate::lvm::metadata::parse::trivia::trivia;
 use crate::lvm::metadata::Metadata;
 use winnow::combinator::preceded;
 use winnow::error::ParserError;
@@ -13,8 +13,8 @@ mod integer;
 mod lexeme;
 mod section;
 mod string;
+mod trivia;
 mod value;
-mod whitespace;
 
 pub fn metadata<Input, Error>(input: &mut Input) -> Result<Metadata, Error>
 where
@@ -23,7 +23,7 @@ where
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {
-    preceded(whitespace, section_body)
+    preceded(trivia, section_body)
         .parse_next(input)
         .map(|root| Metadata { root })
 }

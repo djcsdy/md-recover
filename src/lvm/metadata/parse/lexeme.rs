@@ -1,4 +1,4 @@
-use crate::lvm::metadata::parse::whitespace::whitespace;
+use crate::lvm::metadata::parse::trivia::trivia;
 use winnow::combinator::terminated;
 use winnow::error::ParserError;
 use winnow::stream::{AsChar, Compare, Stream, StreamIsPartial};
@@ -13,7 +13,7 @@ where
     Error: ParserError<Input>,
     ParseNext: Parser<Input, Output, Error>,
 {
-    terminated(parser, whitespace)
+    terminated(parser, trivia)
 }
 
 #[cfg(test)]
