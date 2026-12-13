@@ -1,3 +1,4 @@
+mod bare;
 mod double_quoted;
 mod single_quoted;
 
