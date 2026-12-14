@@ -1,9 +1,9 @@
 use crate::lvm::metadata::parse::lexeme::*;
 use crate::lvm::metadata::parse::string::bare_string_char;
 use crate::lvm::metadata::parse::whitespace::WHITESPACE;
-use winnow::combinator::repeat;
+use winnow::combinator::{peek, preceded, repeat};
 use winnow::error::ParserError;
-use winnow::stream::{AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
+use winnow::stream::{Accumulate, AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
 use winnow::token::none_of;
 use winnow::Parser;
 
@@ -36,16 +36,13 @@ where
     Input: StreamIsPartial + Stream + Compare<char>,
     <Input as Stream>::Slice: ParseSlice<Output>,
     <Input as Stream>::Token: AsChar + Clone,
+    Output: Accumulate<char>,
     Error: ParserError<Input>,
 {
-    lexeme(
-        (
-            identifier_first_char,
-            repeat::<_, _, (), _, _>(0.., identifier_char),
-        )
-            .take(),
-    )
-    .parse_to()
+    lexeme(preceded(
+        peek(identifier_first_char),
+        repeat(0.., identifier_char.map(AsChar::as_char)),
+    ))
     .parse_next(input)
 }
 
