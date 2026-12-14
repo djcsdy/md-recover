@@ -26,8 +26,12 @@ impl Accumulate<(String, SectionEntry)> for SectionBody {
     fn accumulate(&mut self, (key, value): (String, SectionEntry)) {
         let entry = self.nodes.entry(key).or_insert(MetadataNode::empty());
         match value {
-            SectionEntry::Section(section) => entry.section = Some(section),
-            SectionEntry::Array(array) => entry.array = Some(array),
+            SectionEntry::Section(section) => {
+                entry.section.get_or_insert(section);
+            }
+            SectionEntry::Array(array) => {
+                entry.array.get_or_insert(array);
+            }
         }
     }
 }
@@ -49,6 +53,30 @@ mod test {
     use crate::lvm::metadata::node::MetadataNode;
     use winnow::error::ContextError;
     use winnow::Parser;
+
+    #[test]
+    fn duplicate_value() -> anyhow::Result<()> {
+        assert_eq!(
+            super::section_body::<_, ContextError>
+                .parse("a=1\na=2")
+                .map_err(anyhow::Error::msg)?,
+            [("a".to_owned(), 1.into())].into()
+        );
+
+        Ok(())
+    }
+
+    #[test]
+    fn duplicate_section() -> anyhow::Result<()> {
+        assert_eq!(
+            super::section_body::<_, ContextError>
+                .parse("a {\nb=1\n}\n a { c = 2 }")
+                .map_err(anyhow::Error::msg)?,
+            [("a".to_owned(), [("b".to_owned(), 1.into())].into())].into()
+        );
+
+        Ok(())
+    }
 
     #[test]
     fn section_and_value_with_same_name() -> anyhow::Result<()> {
