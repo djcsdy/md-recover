@@ -11,7 +11,7 @@ where
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {
-    repeat(0.., alt((whitespace, comment.void()))).parse_next(input)
+    repeat(0.., alt((whitespace, comment))).parse_next(input)
 }
 
 #[cfg(test)]
