@@ -33,8 +33,8 @@ impl SectionBody {
         nodes: &mut HashMap<String, MetadataNode>,
         (path, value): (&str, SectionEntry),
     ) {
+        let path = path.trim_start_matches('/');
         let (key, rest) = path
-            .trim_start_matches('/')
             .split_once('/')
             .map(|(key, rest)| (key, Some(rest)))
             .unwrap_or((&path, None));
@@ -174,6 +174,33 @@ mod test {
                     ("k".to_owned(), 3.into()),
                     ("l".to_owned(), 16.into()),
                     ("m".to_owned(), 17.into()),
+                ]
+                .into()
+            )]
+            .into()
+        );
+
+        Ok(())
+    }
+
+    #[test]
+    fn leading_slashes() -> anyhow::Result<()> {
+        assert_eq!(
+            super::section_body::<_, ContextError>
+                .parse(concat!(
+                    "/a/b = 1\n",
+                    "a//c = 2\n",
+                    "//a//d = 3\n",
+                    "a//e/ = 4\n"
+                ))
+                .map_err(anyhow::Error::msg)?,
+            [(
+                "a".to_owned(),
+                [
+                    ("b".to_owned(), 1.into()),
+                    ("c".to_owned(), 2.into()),
+                    ("d".to_owned(), 3.into()),
+                    ("e".to_owned(), [("".to_owned(), 4.into())].into())
                 ]
                 .into()
             )]
