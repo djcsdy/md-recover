@@ -94,7 +94,7 @@ mod test {
     fn null_terminated() -> anyhow::Result<()> {
         assert_eq!(
             super::metadata::<_, ContextError>
-                .parse(concat!("a=1\n", "\0\n", "b=2"))
+                .parse("a=1\n\0\nb=2")
                 .map_err(anyhow::Error::msg)?,
             Metadata {
                 root: [("a".to_owned(), 1.into())].into()
