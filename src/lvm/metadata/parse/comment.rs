@@ -1,4 +1,4 @@
-use winnow::combinator::repeat;
+use winnow::combinator::{preceded, repeat};
 use winnow::error::ParserError;
 use winnow::stream::{Accumulate, AsChar, Compare, Stream, StreamIsPartial};
 use winnow::token::none_of;
@@ -11,8 +11,7 @@ where
     Output: Accumulate<<Input as Stream>::Token>,
     Error: ParserError<Input>,
 {
-    '#'.parse_next(input)?;
-    repeat(0.., none_of(('\n', '\0'))).parse_next(input)
+    preceded('#', repeat(0.., none_of(('\n', '\0')))).parse_next(input)
 }
 
 #[cfg(test)]
