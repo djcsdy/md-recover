@@ -1,3 +1,4 @@
+use crate::lvm::metadata::parse::integer::Integer;
 use crate::lvm::metadata::parse::section::*;
 use crate::lvm::metadata::parse::trivia::trivia;
 use crate::lvm::metadata::Metadata;
@@ -20,7 +21,7 @@ mod whitespace;
 pub fn metadata<Input, Error>(input: &mut Input) -> Result<Metadata, Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
-    <Input as Stream>::Slice: ParseSlice<i64>,
+    <Input as Stream>::Slice: ParseSlice<Integer>,
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {

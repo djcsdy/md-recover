@@ -1,4 +1,5 @@
 use crate::lvm::metadata::node::MetadataNode;
+use crate::lvm::metadata::parse::integer::Integer;
 use crate::lvm::metadata::parse::section::entry;
 use crate::lvm::metadata::parse::section::entry::SectionEntry;
 use std::collections::HashMap;
@@ -34,7 +35,7 @@ impl Accumulate<(String, SectionEntry)> for SectionBody {
 pub fn section_body<Input, Error>(input: &mut Input) -> Result<HashMap<String, MetadataNode>, Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
-    <Input as Stream>::Slice: ParseSlice<i64>,
+    <Input as Stream>::Slice: ParseSlice<Integer>,
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {

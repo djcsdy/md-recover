@@ -9,7 +9,7 @@ use winnow::Parser;
 pub fn value<Input, Error>(input: &mut Input) -> Result<MetadataValue, Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
-    <Input as Stream>::Slice: ParseSlice<i64>,
+    <Input as Stream>::Slice: ParseSlice<Integer>,
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {

@@ -1,6 +1,7 @@
 use crate::lvm::metadata::node::MetadataNode;
 use crate::lvm::metadata::parse::array::array;
 use crate::lvm::metadata::parse::identifier::identifier;
+use crate::lvm::metadata::parse::integer::Integer;
 use crate::lvm::metadata::parse::lexeme::lexeme;
 use crate::lvm::metadata::parse::section::section;
 use crate::lvm::metadata::parse::value::value;
@@ -50,7 +51,7 @@ impl<const N: usize> From<[(String, MetadataNode); N]> for SectionEntry {
 pub fn section_entry<Input, Error>(input: &mut Input) -> Result<(String, SectionEntry), Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
-    <Input as Stream>::Slice: ParseSlice<i64>,
+    <Input as Stream>::Slice: ParseSlice<Integer>,
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {

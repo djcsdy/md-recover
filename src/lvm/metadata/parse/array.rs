@@ -1,3 +1,4 @@
+use crate::lvm::metadata::parse::integer::Integer;
 use crate::lvm::metadata::parse::lexeme::*;
 use crate::lvm::metadata::parse::value::*;
 use crate::lvm::metadata::MetadataValue;
@@ -9,7 +10,7 @@ use winnow::Parser;
 pub fn array<Input, Error>(input: &mut Input) -> Result<Vec<MetadataValue>, Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
-    <Input as Stream>::Slice: ParseSlice<i64>,
+    <Input as Stream>::Slice: ParseSlice<Integer>,
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {
