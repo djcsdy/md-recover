@@ -1,4 +1,5 @@
 mod decimal;
+mod octal;
 
 use decimal::*;
 
