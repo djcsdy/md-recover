@@ -16,6 +16,7 @@ where
     none_of((
         '\0',
         WHITESPACE,
+        '#',
         ('{', '}', '[', ']', ',', '=', '"', '\'', '.'),
     ))
     .parse_next(input)
@@ -82,6 +83,10 @@ mod test {
                 .map_err(anyhow::Error::msg)?,
             "-abc"
         );
+
+        assert!(super::identifier::<_, ContextError, String>
+            .parse("#abc")
+            .is_err());
 
         assert!(super::identifier::<_, ContextError, String>
             .parse("\0abc")

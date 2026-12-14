@@ -17,6 +17,7 @@ where
     none_of((
         '\0',
         WHITESPACE,
+        '#',
         ('{', '}', '[', ']', ',', '=', '"', '\'', '.'),
         '0'..='9',
         ('+', '-'),
@@ -75,6 +76,10 @@ mod test {
 
         assert!(super::bare_string::<_, ContextError, String>
             .parse("1234-abc")
+            .is_err());
+
+        assert!(super::bare_string::<_, ContextError, String>
+            .parse("#abc")
             .is_err());
 
         assert!(super::bare_string::<_, ContextError, String>
