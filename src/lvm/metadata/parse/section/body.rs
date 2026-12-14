@@ -37,7 +37,7 @@ impl SectionBody {
         let (key, rest) = path
             .split_once('/')
             .map(|(key, rest)| (key, Some(rest)))
-            .unwrap_or((&path, None));
+            .unwrap_or((path, None));
 
         let entry = nodes.entry(key.into()).or_insert(MetadataNode::empty());
 
