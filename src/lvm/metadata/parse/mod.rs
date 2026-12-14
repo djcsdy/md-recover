@@ -9,6 +9,7 @@ use winnow::Parser;
 
 mod array;
 mod comment;
+mod float;
 mod identifier;
 mod integer;
 mod lexeme;
