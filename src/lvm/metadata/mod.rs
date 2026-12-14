@@ -14,6 +14,7 @@ use crate::lvm::metadata::node::MetadataNode;
 use itertools::Itertools;
 use std::collections::HashMap;
 use winnow::error::EmptyError;
+use winnow::Parser;
 
 #[derive(PartialEq, Clone, Debug)]
 pub struct Metadata {
@@ -22,8 +23,10 @@ pub struct Metadata {
 
 impl Metadata {
     pub fn parse<Buffer: AsRef<[u8]>>(buffer: Buffer) -> Result<Self, MetadataSyntaxError<Buffer>> {
-        parse::metadata::<_, EmptyError>(&mut buffer.as_ref())
-            .map_err(|_| MetadataSyntaxError { buffer })
+        match parse::metadata::<_, EmptyError>.parse(buffer.as_ref()) {
+            Err(_) => Err(MetadataSyntaxError { buffer }),
+            Ok(metadata) => Ok(metadata),
+        }
     }
 
     pub fn volume_group_name(&self) -> Result<&String, MetadataError> {
