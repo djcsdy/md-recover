@@ -1,6 +1,6 @@
 use crate::lvm::metadata::parse::lexeme::lexeme;
 use winnow::ascii::digit1;
-use winnow::combinator::{opt, peek, preceded};
+use winnow::combinator::{alt, opt, peek, preceded};
 use winnow::error::ParserError;
 use winnow::stream::{AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
 use winnow::token::{none_of, one_of};
@@ -16,7 +16,7 @@ where
     lexeme(
         (
             opt(one_of(('+', '-'))),
-            preceded(peek(none_of('0')), digit1),
+            alt(('0'.void(), preceded(peek(none_of('0')), digit1).void())),
         )
             .take(),
     )
@@ -31,6 +31,13 @@ mod test {
 
     #[test]
     fn integer() -> anyhow::Result<()> {
+        assert_eq!(
+            super::decimal_integer::<_, ContextError>
+                .parse("0")
+                .map_err(anyhow::Error::msg)?,
+            0
+        );
+
         assert_eq!(
             super::decimal_integer::<_, ContextError>
                 .parse("12 ")
