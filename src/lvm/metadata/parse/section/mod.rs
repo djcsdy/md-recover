@@ -13,7 +13,7 @@ mod entry;
 pub fn section<Input, Error>(input: &mut Input) -> Result<HashMap<String, MetadataNode>, Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
-    <Input as Stream>::Slice: ParseSlice<u64> + ParseSlice<String>,
+    <Input as Stream>::Slice: ParseSlice<u64>,
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {

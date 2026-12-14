@@ -9,13 +9,12 @@ use single_quoted::*;
 
 use winnow::combinator::alt;
 use winnow::error::ParserError;
-use winnow::stream::{Accumulate, AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
+use winnow::stream::{Accumulate, AsChar, Compare, Stream, StreamIsPartial};
 use winnow::Parser;
 
 pub fn string<Input, Error, Output>(input: &mut Input) -> Result<Output, Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
-    <Input as Stream>::Slice: ParseSlice<Output>,
     <Input as Stream>::Token: AsChar + Clone,
     Output: Accumulate<char>,
     Error: ParserError<Input>,

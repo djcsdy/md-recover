@@ -3,7 +3,7 @@ use crate::lvm::metadata::parse::string::bare_string_char;
 use crate::lvm::metadata::parse::whitespace::WHITESPACE;
 use winnow::combinator::{peek, preceded, repeat};
 use winnow::error::ParserError;
-use winnow::stream::{Accumulate, AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
+use winnow::stream::{Accumulate, AsChar, Compare, Stream, StreamIsPartial};
 use winnow::token::none_of;
 use winnow::Parser;
 
@@ -34,7 +34,6 @@ where
 pub fn identifier<Input, Error, Output>(input: &mut Input) -> Result<Output, Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
-    <Input as Stream>::Slice: ParseSlice<Output>,
     <Input as Stream>::Token: AsChar + Clone,
     Output: Accumulate<char>,
     Error: ParserError<Input>,

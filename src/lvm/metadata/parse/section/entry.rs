@@ -50,7 +50,7 @@ impl<const N: usize> From<[(String, MetadataNode); N]> for SectionEntry {
 pub fn section_entry<Input, Error>(input: &mut Input) -> Result<(String, SectionEntry), Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
-    <Input as Stream>::Slice: ParseSlice<u64> + ParseSlice<String>,
+    <Input as Stream>::Slice: ParseSlice<u64>,
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {
