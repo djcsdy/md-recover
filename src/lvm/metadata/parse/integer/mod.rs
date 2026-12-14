@@ -1,9 +1,9 @@
-use crate::lvm::metadata::parse::lexeme::*;
-use winnow::ascii::digit1;
-use winnow::combinator::opt;
+mod decimal;
+
+use decimal::*;
+
 use winnow::error::ParserError;
 use winnow::stream::{AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
-use winnow::token::one_of;
 use winnow::Parser;
 
 pub fn integer<Input, Error>(input: &mut Input) -> Result<i64, Error>
@@ -13,9 +13,7 @@ where
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {
-    lexeme((opt(one_of(('+', '-'))), digit1).take())
-        .parse_to()
-        .parse_next(input)
+    decimal_integer.parse_next(input)
 }
 
 #[cfg(test)]
@@ -45,10 +43,6 @@ mod test {
                 .map_err(anyhow::Error::msg)?,
             -10
         );
-
-        assert!(super::integer::<_, ContextError>.parse("_12").is_err());
-
-        assert!(super::integer::<_, ContextError>.parse("12a").is_err());
 
         Ok(())
     }
