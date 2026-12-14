@@ -36,7 +36,7 @@ impl Metadata {
             .and_then(|uuid| uuid.as_str().ok_or(MetadataError::InvalidUuid))
     }
 
-    pub fn sequence_number(&self) -> Result<u64, MetadataError> {
+    pub fn sequence_number(&self) -> Result<i64, MetadataError> {
         self.volume_group_metadata()
             .and_then(|metadata| {
                 metadata
@@ -45,7 +45,7 @@ impl Metadata {
             })
             .and_then(|sequence_number| {
                 sequence_number
-                    .as_u64()
+                    .as_i64()
                     .ok_or(MetadataError::InvalidSequenceNumber)
             })
     }

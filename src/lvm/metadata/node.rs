@@ -19,8 +19,8 @@ impl MetadataNode {
         self.array.as_ref()?.first()?.as_str()
     }
 
-    pub fn as_u64(&self) -> Option<u64> {
-        self.array.as_ref()?.first()?.as_u64()
+    pub fn as_i64(&self) -> Option<i64> {
+        self.array.as_ref()?.first()?.as_i64()
     }
 
     pub fn as_array(&self) -> Option<&[MetadataValue]> {
@@ -41,8 +41,8 @@ impl From<&str> for MetadataNode {
     }
 }
 
-impl From<u64> for MetadataNode {
-    fn from(value: u64) -> Self {
+impl From<i64> for MetadataNode {
+    fn from(value: i64) -> Self {
         Self {
             section: None,
             array: Some(vec![value.into()]),

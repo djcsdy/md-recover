@@ -4,10 +4,10 @@ use winnow::error::ParserError;
 use winnow::stream::{AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
 use winnow::Parser;
 
-pub fn integer<Input, Error>(input: &mut Input) -> Result<u64, Error>
+pub fn integer<Input, Error>(input: &mut Input) -> Result<i64, Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
-    <Input as Stream>::Slice: ParseSlice<u64>,
+    <Input as Stream>::Slice: ParseSlice<i64>,
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {

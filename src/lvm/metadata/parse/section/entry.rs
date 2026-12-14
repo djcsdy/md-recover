@@ -23,8 +23,8 @@ impl From<&str> for SectionEntry {
     }
 }
 
-impl From<u64> for SectionEntry {
-    fn from(value: u64) -> Self {
+impl From<i64> for SectionEntry {
+    fn from(value: i64) -> Self {
         Self::Array(vec![value.into()])
     }
 }
@@ -50,7 +50,7 @@ impl<const N: usize> From<[(String, MetadataNode); N]> for SectionEntry {
 pub fn section_entry<Input, Error>(input: &mut Input) -> Result<(String, SectionEntry), Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
-    <Input as Stream>::Slice: ParseSlice<u64>,
+    <Input as Stream>::Slice: ParseSlice<i64>,
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {

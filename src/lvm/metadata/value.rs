@@ -1,7 +1,7 @@
 #[derive(Eq, PartialEq, Clone, Debug)]
 pub enum MetadataValue {
     String(String),
-    Integer(u64),
+    Integer(i64),
 }
 
 impl MetadataValue {
@@ -12,7 +12,7 @@ impl MetadataValue {
         }
     }
 
-    pub fn as_u64(&self) -> Option<u64> {
+    pub fn as_i64(&self) -> Option<i64> {
         match self {
             MetadataValue::Integer(value) => Some(*value),
             _ => None,
@@ -26,8 +26,8 @@ impl From<&str> for MetadataValue {
     }
 }
 
-impl From<u64> for MetadataValue {
-    fn from(value: u64) -> Self {
+impl From<i64> for MetadataValue {
+    fn from(value: i64) -> Self {
         Self::Integer(value)
     }
 }
