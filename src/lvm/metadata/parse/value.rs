@@ -15,9 +15,39 @@ where
     Error: ParserError<Input>,
 {
     alt((
-        integer.map(MetadataValue::Integer),
         float.map(MetadataValue::Float),
+        integer.map(MetadataValue::Integer),
         string.map(MetadataValue::String),
     ))
     .parse_next(input)
+}
+
+#[cfg(test)]
+mod test {
+    use winnow::error::ContextError;
+    use winnow::Parser;
+
+    #[test]
+    fn value() -> anyhow::Result<()> {
+        assert_eq!(
+            super::value::<_, ContextError>
+                .parse("10 ")
+                .map_err(anyhow::Error::msg)?,
+            10.into()
+        );
+        assert_eq!(
+            super::value::<_, ContextError>
+                .parse("10.25 ")
+                .map_err(anyhow::Error::msg)?,
+            10.25.into()
+        );
+        assert_eq!(
+            super::value::<_, ContextError>
+                .parse("hello ")
+                .map_err(anyhow::Error::msg)?,
+            "hello".into()
+        );
+
+        Ok(())
+    }
 }
