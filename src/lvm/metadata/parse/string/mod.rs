@@ -2,6 +2,7 @@ mod bare;
 mod double_quoted;
 mod single_quoted;
 
+pub use bare::bare_string_char;
 use bare::*;
 use double_quoted::*;
 use single_quoted::*;

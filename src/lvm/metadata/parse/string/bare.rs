@@ -24,7 +24,7 @@ where
     .parse_next(input)
 }
 
-fn bare_string_char<Input, Error>(input: &mut Input) -> Result<<Input as Stream>::Token, Error>
+pub fn bare_string_char<Input, Error>(input: &mut Input) -> Result<<Input as Stream>::Token, Error>
 where
     Input: StreamIsPartial + Stream,
     <Input as Stream>::Token: AsChar + Clone,
