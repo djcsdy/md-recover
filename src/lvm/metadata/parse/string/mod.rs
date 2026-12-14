@@ -4,8 +4,8 @@ mod single_quoted;
 
 pub use bare::bare_string_char;
 use bare::*;
-use double_quoted::*;
-use single_quoted::*;
+pub use double_quoted::*;
+pub use single_quoted::*;
 
 use winnow::combinator::alt;
 use winnow::error::ParserError;
