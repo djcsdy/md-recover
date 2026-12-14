@@ -2,7 +2,7 @@ use crate::lvm::metadata::node::MetadataNode;
 use crate::lvm::metadata::parse::array::array;
 use crate::lvm::metadata::parse::identifier::identifier;
 use crate::lvm::metadata::parse::lexeme::lexeme;
-use crate::lvm::metadata::parse::section;
+use crate::lvm::metadata::parse::section::section;
 use crate::lvm::metadata::parse::value::value;
 use crate::lvm::metadata::MetadataValue;
 use std::collections::HashMap;
@@ -57,7 +57,7 @@ where
     (
         identifier,
         alt((
-            section::section.map(SectionEntry::Section),
+            section.map(SectionEntry::Section),
             preceded(lexeme('='), array).map(SectionEntry::Array),
             preceded(lexeme('='), value)
                 .map(|value| vec![value])
