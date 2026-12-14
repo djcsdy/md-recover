@@ -1,9 +1,9 @@
 use crate::lvm::metadata::parse::lexeme::lexeme;
 use winnow::ascii::digit1;
-use winnow::combinator::opt;
+use winnow::combinator::{opt, peek, preceded};
 use winnow::error::ParserError;
 use winnow::stream::{AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
-use winnow::token::one_of;
+use winnow::token::{none_of, one_of};
 use winnow::Parser;
 
 pub fn decimal_integer<Input, Error>(input: &mut Input) -> Result<i64, Error>
@@ -13,9 +13,15 @@ where
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {
-    lexeme((opt(one_of(('+', '-'))), digit1).take())
-        .parse_to()
-        .parse_next(input)
+    lexeme(
+        (
+            opt(one_of(('+', '-'))),
+            preceded(peek(none_of('0')), digit1),
+        )
+            .take(),
+    )
+    .parse_to()
+    .parse_next(input)
 }
 
 #[cfg(test)]
@@ -45,6 +51,18 @@ mod test {
                 .map_err(anyhow::Error::msg)?,
             -10
         );
+
+        assert!(super::decimal_integer::<_, ContextError>
+            .parse("012") // octal
+            .is_err());
+
+        assert!(super::decimal_integer::<_, ContextError>
+            .parse("+012") // octal
+            .is_err());
+
+        assert!(super::decimal_integer::<_, ContextError>
+            .parse("-012") // octal
+            .is_err());
 
         assert!(super::decimal_integer::<_, ContextError>
             .parse("_12")
