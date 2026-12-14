@@ -2,9 +2,10 @@ use crate::lvm::metadata::parse::integer::Integer;
 use crate::lvm::metadata::parse::section::*;
 use crate::lvm::metadata::parse::trivia::trivia;
 use crate::lvm::metadata::Metadata;
-use winnow::combinator::preceded;
+use winnow::combinator::{delimited, opt};
 use winnow::error::ParserError;
 use winnow::stream::{AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
+use winnow::token::rest;
 use winnow::Parser;
 
 mod array;
@@ -26,7 +27,7 @@ where
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {
-    preceded(trivia, section_body)
+    delimited(trivia, section_body, opt(('\0', rest)))
         .parse_next(input)
         .map(|root| Metadata { root })
 }
@@ -83,6 +84,20 @@ mod test {
                     ]
                     .into()
                 )])
+            }
+        );
+
+        Ok(())
+    }
+
+    #[test]
+    fn null_terminated() -> anyhow::Result<()> {
+        assert_eq!(
+            super::metadata::<_, ContextError>
+                .parse(concat!("a=1\n", "\0\n", "b=2"))
+                .map_err(anyhow::Error::msg)?,
+            Metadata {
+                root: [("a".to_owned(), 1.into())].into()
             }
         );
 
