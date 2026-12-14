@@ -1,7 +1,8 @@
-#[derive(Eq, PartialEq, Clone, Debug)]
+#[derive(PartialEq, Clone, Debug)]
 pub enum MetadataValue {
     String(String),
     Integer(i64),
+    Float(f64),
 }
 
 impl MetadataValue {
@@ -18,6 +19,13 @@ impl MetadataValue {
             _ => None,
         }
     }
+
+    pub fn as_f64(&self) -> Option<f64> {
+        match self {
+            MetadataValue::Float(value) => Some(*value),
+            _ => None,
+        }
+    }
 }
 
 impl From<&str> for MetadataValue {
@@ -29,5 +37,11 @@ impl From<&str> for MetadataValue {
 impl From<i64> for MetadataValue {
     fn from(value: i64) -> Self {
         Self::Integer(value)
+    }
+}
+
+impl From<f64> for MetadataValue {
+    fn from(value: f64) -> Self {
+        Self::Float(value)
     }
 }

@@ -22,7 +22,7 @@ mod whitespace;
 pub fn metadata<Input, Error>(input: &mut Input) -> Result<Metadata, Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
-    <Input as Stream>::Slice: ParseSlice<Integer>,
+    <Input as Stream>::Slice: ParseSlice<Integer> + ParseSlice<f64>,
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {

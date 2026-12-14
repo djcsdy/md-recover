@@ -15,7 +15,7 @@ use itertools::Itertools;
 use std::collections::HashMap;
 use winnow::error::EmptyError;
 
-#[derive(Eq, PartialEq, Clone, Debug)]
+#[derive(PartialEq, Clone, Debug)]
 pub struct Metadata {
     root: HashMap<String, MetadataNode>,
 }

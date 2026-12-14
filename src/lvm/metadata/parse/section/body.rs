@@ -8,7 +8,7 @@ use winnow::error::ParserError;
 use winnow::stream::{Accumulate, AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
 use winnow::Parser;
 
-#[derive(Eq, PartialEq, Clone, Debug)]
+#[derive(PartialEq, Clone, Debug)]
 struct SectionBody {
     nodes: HashMap<String, MetadataNode>,
 }
@@ -35,7 +35,7 @@ impl Accumulate<(String, SectionEntry)> for SectionBody {
 pub fn section_body<Input, Error>(input: &mut Input) -> Result<HashMap<String, MetadataNode>, Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
-    <Input as Stream>::Slice: ParseSlice<Integer>,
+    <Input as Stream>::Slice: ParseSlice<Integer> + ParseSlice<f64>,
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {

@@ -1,7 +1,7 @@
 use crate::lvm::metadata::MetadataValue;
 use std::collections::HashMap;
 
-#[derive(Eq, PartialEq, Clone, Debug)]
+#[derive(PartialEq, Clone, Debug)]
 pub struct MetadataNode {
     pub section: Option<HashMap<String, MetadataNode>>,
     pub array: Option<Vec<MetadataValue>>,
@@ -21,6 +21,10 @@ impl MetadataNode {
 
     pub fn as_i64(&self) -> Option<i64> {
         self.array.as_ref()?.first()?.as_i64()
+    }
+
+    pub fn as_f64(&self) -> Option<f64> {
+        self.array.as_ref()?.first()?.as_f64()
     }
 
     pub fn as_array(&self) -> Option<&[MetadataValue]> {
@@ -43,6 +47,15 @@ impl From<&str> for MetadataNode {
 
 impl From<i64> for MetadataNode {
     fn from(value: i64) -> Self {
+        Self {
+            section: None,
+            array: Some(vec![value.into()]),
+        }
+    }
+}
+
+impl From<f64> for MetadataNode {
+    fn from(value: f64) -> Self {
         Self {
             section: None,
             array: Some(vec![value.into()]),

@@ -12,7 +12,7 @@ use winnow::error::ParserError;
 use winnow::stream::{AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
 use winnow::Parser;
 
-#[derive(Eq, PartialEq, Clone, Debug)]
+#[derive(PartialEq, Clone, Debug)]
 pub enum SectionEntry {
     Section(HashMap<String, MetadataNode>),
     Array(Vec<MetadataValue>),
@@ -51,7 +51,7 @@ impl<const N: usize> From<[(String, MetadataNode); N]> for SectionEntry {
 pub fn section_entry<Input, Error>(input: &mut Input) -> Result<(String, SectionEntry), Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
-    <Input as Stream>::Slice: ParseSlice<Integer>,
+    <Input as Stream>::Slice: ParseSlice<Integer> + ParseSlice<f64>,
     <Input as Stream>::Token: AsChar + Clone,
     Error: ParserError<Input>,
 {
