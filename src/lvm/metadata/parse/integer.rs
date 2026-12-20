@@ -1,13 +1,34 @@
+use std::num::IntErrorKind;
 use winnow::ascii::digit1;
 use winnow::combinator::{opt, preceded};
 
 use crate::lvm::metadata::parse::lexeme::lexeme;
+use crate::lvm::metadata::MetadataValue;
 use winnow::error::{EmptyError, ParserError};
 use winnow::stream::{AsChar, Compare, ParseSlice, Stream, StreamIsPartial};
 use winnow::token::one_of;
 use winnow::Parser;
 
-pub struct Integer(i64);
+#[derive(Eq, PartialEq, Clone, Debug)]
+pub enum Integer {
+    Value(i64),
+    Overflow,
+}
+
+impl From<Integer> for MetadataValue {
+    fn from(value: Integer) -> Self {
+        match value {
+            Integer::Value(value) => Self::Integer(value),
+            Integer::Overflow => Self::IntegerOverflow,
+        }
+    }
+}
+
+impl From<i64> for Integer {
+    fn from(value: i64) -> Self {
+        Self::Value(value)
+    }
+}
 
 impl ParseSlice<Integer> for &[u8] {
     fn parse_slice(&self) -> Option<Integer> {
@@ -25,11 +46,17 @@ impl ParseSlice<Integer> for &str {
             _ => 10,
         };
 
-        Some(Integer(i64::from_str_radix(self, radix).ok()?))
+        match i64::from_str_radix(self, radix) {
+            Ok(value) => Some(Integer::Value(value)),
+            Err(err) => match err.kind() {
+                IntErrorKind::PosOverflow | IntErrorKind::NegOverflow => Some(Integer::Overflow),
+                _ => None,
+            },
+        }
     }
 }
 
-pub fn integer<Input, Error>(input: &mut Input) -> Result<i64, Error>
+pub fn integer<Input, Error>(input: &mut Input) -> Result<Integer, Error>
 where
     Input: StreamIsPartial + Stream + Compare<char>,
     <Input as Stream>::Slice: ParseSlice<Integer>,
@@ -38,12 +65,12 @@ where
 {
     lexeme((opt(one_of(('+', '-'))), digit1.void()).take())
         .parse_to()
-        .map(|i: Integer| i.0)
         .parse_next(input)
 }
 
 #[cfg(test)]
 mod test {
+    use crate::lvm::metadata::parse::integer::Integer;
     use winnow::error::ContextError;
     use winnow::Parser;
 
@@ -53,56 +80,63 @@ mod test {
             super::integer::<_, ContextError>
                 .parse("0")
                 .map_err(anyhow::Error::msg)?,
-            0
+            0.into()
         );
 
         assert_eq!(
             super::integer::<_, ContextError>
                 .parse("12 ")
                 .map_err(anyhow::Error::msg)?,
-            12
+            12.into()
         );
 
         assert_eq!(
             super::integer::<_, ContextError>
                 .parse("+34 ")
                 .map_err(anyhow::Error::msg)?,
-            34
+            34.into()
         );
 
         assert_eq!(
             super::integer::<_, ContextError>
                 .parse("-10 ")
                 .map_err(anyhow::Error::msg)?,
-            -10
+            (-10).into()
         );
 
         assert_eq!(
             super::integer::<_, ContextError>
                 .parse("00 ")
                 .map_err(anyhow::Error::msg)?,
-            0
+            0.into()
         );
 
         assert_eq!(
             super::integer::<_, ContextError>
                 .parse("012 ")
                 .map_err(anyhow::Error::msg)?,
-            10
+            10.into()
         );
 
         assert_eq!(
             super::integer::<_, ContextError>
                 .parse("+034 ")
                 .map_err(anyhow::Error::msg)?,
-            28
+            28.into()
         );
 
         assert_eq!(
             super::integer::<_, ContextError>
                 .parse("-010 ")
                 .map_err(anyhow::Error::msg)?,
-            -8
+            (-8).into()
+        );
+
+        assert_eq!(
+            super::integer::<_, ContextError>
+                .parse("18446744073709551616")
+                .map_err(anyhow::Error::msg)?,
+            Integer::Overflow,
         );
 
         assert!(super::integer::<_, ContextError>.parse("_12").is_err());

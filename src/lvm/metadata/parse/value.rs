@@ -16,7 +16,7 @@ where
 {
     alt((
         float.map(MetadataValue::Float),
-        integer.map(MetadataValue::Integer),
+        integer.map(Into::into),
         string.map(MetadataValue::String),
     ))
     .parse_next(input)

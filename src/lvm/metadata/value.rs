@@ -2,6 +2,7 @@
 pub enum MetadataValue {
     String(String),
     Integer(i64),
+    IntegerOverflow,
     Float(f64),
 }
 
