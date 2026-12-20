@@ -4,7 +4,7 @@ use winnow::token::take_while;
 use winnow::Parser;
 
 pub const WHITESPACE: (char, char, char, char, char, char) =
-    (' ', '\x0c', '\n', '\r', '\t', '\x0d');
+    (' ', '\x0c', '\n', '\r', '\t', '\x0b');
 
 pub fn whitespace<Input, Error>(input: &mut Input) -> Result<(), Error>
 where
